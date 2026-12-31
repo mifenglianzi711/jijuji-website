@@ -108,6 +108,13 @@ textarea {
   line-height: 1;
 }
 
+.seal img {
+  display: block;
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+
 .brand-text {
   display: flex;
   flex-direction: column;

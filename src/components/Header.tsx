@@ -1,4 +1,5 @@
 import { trad } from '../utils/trad'
+import sealJi from '../assets/seal-ji.png'
 
 const links = [
   { href: '#read', label: '读诗' },
@@ -12,7 +13,9 @@ export default function Header() {
     <header className="topbar">
       <div className="wrap topbar-in">
         <a className="brand" href="#top" aria-label="回到顶部">
-          <span className="seal" aria-hidden="true">集</span>
+          <span className="seal" aria-hidden="true">
+            <img src={sealJi} alt="" />
+          </span>
           <span className="brand-text">
             <strong>集句集</strong>
             <small>{trad('沈绍文 集句诗集')}</small>
