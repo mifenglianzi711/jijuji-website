@@ -1,3 +1,5 @@
+import { trad } from '../utils/trad'
+
 const links = [
   { href: '#read', label: '读诗' },
   { href: '#front', label: '卷首' },
@@ -13,13 +15,13 @@ export default function Header() {
           <span className="seal" aria-hidden="true">集</span>
           <span className="brand-text">
             <strong>集句集</strong>
-            <small>沈绍文 集句诗集</small>
+            <small>{trad('沈绍文 集句诗集')}</small>
           </span>
         </a>
         <nav className="nav" aria-label="板块导航">
           {links.map((l) => (
             <a key={l.href} href={l.href}>
-              {l.label}
+              {trad(l.label)}
             </a>
           ))}
         </nav>

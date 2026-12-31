@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { MyWork } from '../types'
 import { loadWorks, saveWorks } from '../utils/storage'
 import { speakSegments, speechSupported, stopSpeaking } from '../utils/speech'
+import { trad } from '../utils/trad'
 
 const emptySources = () => [0, 1, 2, 3].map(() => ({ work: '', author: '', dynasty: '' }))
 
@@ -127,7 +128,7 @@ export default function ComposeSection() {
       <div className="wrap">
       <div className="section-head">
         <span className="sec-kicker">三</span>
-        <h2>试笔</h2>
+        <h2>{trad('试笔')}</h2>
         <p>
           照书里的规矩自己拼一首：先定题，再各取古人一句凑成四句，逐句写明出处。写好存下来，可朗读、可复制。
         </p>
@@ -238,7 +239,7 @@ export default function ComposeSection() {
         </form>
 
         <div className="works">
-          <h3 className="works-title">我的集句（{works.length}）</h3>
+          <h3 className="works-title">{trad('我的集句')}（{works.length}）</h3>
           {works.length === 0 && (
             <p className="empty">
               还没有存下的作品。左边写好一首，点「存入我的集句」，它就会留在这里，下次打开还在。
@@ -247,7 +248,7 @@ export default function ComposeSection() {
           {works.map((w) => (
             <article key={w.id} className="work-card">
               <div className="work-head">
-                <h4>{w.title}</h4>
+                <h4>{trad(w.title)}</h4>
                 <div className="work-actions">
                   {speechSupported && (
                     <button type="button" className="btn small" onClick={() => speak(w)}>

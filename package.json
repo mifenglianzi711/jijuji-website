@@ -10,6 +10,7 @@
     "deploy": "npm run build && git add docs && git -c user.name=mifenglianzi711 -c user.email=mifenglianzi711@users.noreply.github.com commit -m '更新站点' && git push"
   },
   "dependencies": {
+    "@fontsource/noto-serif-tc": "^6.0.2",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },

@@ -6,6 +6,7 @@ import {
   splitSentences,
   stopSpeaking,
 } from '../utils/speech'
+import { trad } from '../utils/trad'
 
 interface Props {
   poem: Poem
@@ -104,7 +105,7 @@ export default function PoemReader({ poem, onPrev, onNext, onPickAuthor }: Props
       <div className="reader-head">
         <div className="reader-title">
           <span className="num-badge">第 {String(poem.num).padStart(2, '0')} 首</span>
-          <h3>{poem.title}</h3>
+          <h3>{trad(poem.title)}</h3>
         </div>
         <div className="reader-tools">
           <div className="tool-group" role="group" aria-label="朗读">

@@ -8,6 +8,7 @@ import FrontMatterSection from './components/FrontMatterSection'
 import ComposeSection from './components/ComposeSection'
 import QuizSection from './components/QuizSection'
 import Footer from './components/Footer'
+import { trad } from './utils/trad'
 
 const poems = poemsData as Poem[]
 const sourceCount = poems.reduce((n, p) => n + p.sources.length, 0)
@@ -39,7 +40,7 @@ function Masthead() {
           alt="集句集 书法题字全幅（含落款与印章）"
         />
         <p className="masthead-credit">书名题字 · 彭淼</p>
-        <div className="masthead-sub">沈绍文 集句诗集</div>
+        <div className="masthead-sub">{trad('沈绍文 集句诗集')}</div>
         <p className="masthead-tag">采古人之句，成我之心章</p>
         <div className="masthead-stats">
           <span>{poems.length} 首集句</span>

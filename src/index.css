@@ -14,6 +14,7 @@
   --green: #3f6b46;
   --serif: 'BookSong', 'Songti SC', 'Noto Serif SC', 'Source Han Serif SC', 'STSong', 'SimSun', serif;
   --toc: 'BookKai', 'Kaiti SC', 'KaiTi', 'STKaiti', serif;
+  --title-song: 'TitleSongTC', 'Songti TC', 'PMingLiU', 'Noto Serif TC', serif;
   --label: 'BookLabel', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
   --ink-deep: #171310;
 }
@@ -115,6 +116,7 @@ textarea {
 }
 
 .brand-text strong {
+  font-family: var(--title-song);
   font-size: 19px;
   letter-spacing: 4px;
   font-weight: 700;
@@ -193,7 +195,7 @@ textarea {
 
 .masthead-sub {
   margin-top: 10px;
-  font-family: var(--serif);
+  font-family: var(--title-song);
   font-weight: 400;
   font-size: 17px;
   letter-spacing: 6px;
@@ -251,6 +253,7 @@ textarea {
 
 .section-head h2 {
   display: inline-block;
+  font-family: var(--title-song);
   font-size: 28px;
   letter-spacing: 5px;
   font-weight: 700;
@@ -443,7 +446,7 @@ textarea {
 }
 
 .reader-title h3 {
-  font-family: var(--serif);
+  font-family: var(--title-song);
   font-weight: 400;
   font-size: 26px;
   letter-spacing: 4px;
@@ -701,7 +704,7 @@ textarea {
 }
 
 .front-head h3 {
-  font-family: var(--serif);
+  font-family: var(--title-song);
   font-weight: 400;
   font-size: 21px;
   letter-spacing: 3px;
@@ -834,6 +837,7 @@ textarea {
 }
 
 .works-title {
+  font-family: var(--title-song);
   font-size: 19px;
   letter-spacing: 2px;
   color: var(--ink);
@@ -867,7 +871,7 @@ textarea {
 }
 
 .work-head h4 {
-  font-family: var(--serif);
+  font-family: var(--title-song);
   font-weight: 400;
   font-size: 18px;
   letter-spacing: 2px;

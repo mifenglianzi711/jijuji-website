@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import poemsData from '../data/poems.json'
 import type { Poem } from '../types'
 import PoemReader from './PoemReader'
+import { trad } from '../utils/trad'
 
 const poems = poemsData as Poem[]
 const DYNASTIES = ['唐', '宋', '元', '明', '清']
@@ -50,7 +51,7 @@ export default function ReadSection() {
       <div className="wrap">
       <div className="section-head">
         <span className="sec-kicker">一</span>
-        <h2>读诗</h2>
+        <h2>{trad('读诗')}</h2>
         <p>全书 91 首，完整收录。从目录点开任意一首，右侧看诗句、逐句溯源与集句解析，可整首朗读。</p>
       </div>
 

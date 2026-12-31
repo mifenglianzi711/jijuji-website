@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import poemsData from '../data/poems.json'
 import type { Poem } from '../types'
+import { trad } from '../utils/trad'
 
 const poems = poemsData as Poem[]
 
@@ -97,7 +98,7 @@ export default function QuizSection() {
       <div className="wrap">
       <div className="section-head">
         <span className="sec-kicker">四</span>
-        <h2>出处考</h2>
+        <h2>{trad('出处考')}</h2>
         <p>读完诗，来试眼力：给出书里的一句诗，从四位诗人中挑出它的原作者。</p>
       </div>
 
