@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Poem } from '../types'
 import {
-  speakSegments,
-  speechSupported,
-  splitSentences,
+  recitationSupported,
+  setRecitationRate,
+  speakAnalysis as playAnalysis,
+  speakPoem as playPoem,
   stopSpeaking,
 } from '../utils/speech'
 import { trad } from '../utils/trad'
@@ -45,6 +46,11 @@ export default function PoemReader({ poem, onPrev, onNext, onPickAuthor }: Props
     return () => stopSpeaking()
   }, [])
 
+  // 语速切换立即作用到正在播放的音频
+  useEffect(() => {
+    setRecitationRate(rate)
+  }, [rate])
+
   const speakPoem = () => {
     setError('')
     if (mode === 'poem') {
@@ -54,7 +60,7 @@ export default function PoemReader({ poem, onPrev, onNext, onPickAuthor }: Props
       return
     }
     setMode('poem')
-    speakSegments(poem.lines, {
+    playPoem(poem.num, poem.lines.length, {
       rate,
       onSegment: (i) => setActiveLine(i),
       onDone: () => {
@@ -78,7 +84,7 @@ export default function PoemReader({ poem, onPrev, onNext, onPickAuthor }: Props
     }
     setActiveLine(-1)
     setMode('analysis')
-    speakSegments(splitSentences(poem.analysis), {
+    playAnalysis(poem.num, {
       rate,
       onDone: () => setMode('idle'),
       onError: (msg) => {
@@ -113,15 +119,15 @@ export default function PoemReader({ poem, onPrev, onNext, onPickAuthor }: Props
               type="button"
               className={`btn ${mode === 'poem' ? 'active' : ''}`}
               onClick={speakPoem}
-              disabled={!speechSupported}
+              disabled={!recitationSupported}
             >
-              {mode === 'poem' ? '◼ 朗读中' : '▶ 朗读诗'}
+              {mode === 'poem' ? '◼ 朗诵中' : '▶ 朗诵诗'}
             </button>
             <button
               type="button"
               className={`btn ${mode === 'analysis' ? 'active' : ''}`}
               onClick={speakAnalysis}
-              disabled={!speechSupported}
+              disabled={!recitationSupported}
             >
               {mode === 'analysis' ? '◼ 朗读中' : '▶ 朗读解析'}
             </button>
@@ -166,12 +172,12 @@ export default function PoemReader({ poem, onPrev, onNext, onPickAuthor }: Props
         </div>
       </div>
 
-      {!speechSupported && (
-        <p className="tts-note">当前浏览器不支持语音朗读，建议改用 Chrome、Edge 或 Safari 打开。</p>
+      {!recitationSupported && (
+        <p className="tts-note">当前浏览器不支持音频播放，建议改用 Chrome、Edge 或 Safari 打开。</p>
       )}
       {error && <p className="tts-note">{error}</p>}
 
-      <div className="verse" style={{ fontSize: `${28 * scale}px` }}>
+      <div className="verse" style={{ fontSize: `${32 * scale}px` }}>
         {poem.lines.map((line, i) => (
           <div key={i} className={`verse-line ${activeLine === i ? 'speaking' : ''}`}>
             <span>{line}</span>
