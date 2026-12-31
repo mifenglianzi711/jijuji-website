@@ -1,6 +1,6 @@
 import poemsData from './data/poems.json'
 import type { Poem } from './types'
-import titleCalligraphy from './assets/title-calligraphy.png'
+import titleFull from './assets/title-full.png'
 import coverOrnament from './assets/cover-ornament.png'
 import Header from './components/Header'
 import ReadSection from './components/ReadSection'
@@ -35,8 +35,8 @@ function Masthead() {
         <h1 className="sr-only">集句集 · 沈绍文集句诗集</h1>
         <img
           className="masthead-calligraphy"
-          src={titleCalligraphy}
-          alt="集句集（书名书法题字）"
+          src={titleFull}
+          alt="集句集 书法题字全幅（含落款与印章）"
         />
         <p className="masthead-credit">书名题字 · 彭淼</p>
         <div className="masthead-sub">沈绍文 集句诗集</div>

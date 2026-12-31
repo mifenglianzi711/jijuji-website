@@ -180,9 +180,8 @@ textarea {
 .masthead-calligraphy {
   display: block;
   margin: 0 auto;
-  height: clamp(92px, 15vw, 152px);
-  width: auto;
-  max-width: 94%;
+  width: min(980px, 96%);
+  height: auto;
 }
 
 .masthead-credit {
@@ -1076,7 +1075,7 @@ textarea {
   }
 
   .masthead-calligraphy {
-    height: 84px;
+    width: 100%;
   }
 
   .masthead-credit {
