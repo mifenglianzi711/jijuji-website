@@ -4,7 +4,7 @@ export default function Footer() {
       <div className="wrap footer-in">
         <div>
           <div className="foot-title">《集句集》</div>
-          <p>沈绍文 著 · 责任编辑 文静 · 封面设计 章虎</p>
+          <p>沈绍文 著 · 书名题字 彭淼 · 责任编辑 文静 · 封面设计 章虎</p>
           <p>出版发行：中国经典出版社（China Classic Press）</p>
           <p>ISBN 979-8-90304-526-6 · 2026 年 10 月第 1 版</p>
         </div>

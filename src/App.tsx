@@ -1,5 +1,7 @@
 import poemsData from './data/poems.json'
 import type { Poem } from './types'
+import titleCalligraphy from './assets/title-calligraphy.png'
+import coverOrnament from './assets/cover-ornament.png'
 import Header from './components/Header'
 import ReadSection from './components/ReadSection'
 import FrontMatterSection from './components/FrontMatterSection'
@@ -23,10 +25,20 @@ const dynastyLine = ['唐', '宋', '元', '明', '清']
 
 function Masthead() {
   return (
-    <section id="top" className="masthead">
+    <section
+      id="top"
+      className="masthead"
+      style={{ backgroundImage: `url(${coverOrnament})` }}
+    >
       <div className="wrap masthead-in">
         <div className="masthead-kicker">A COLLECTION OF CENTO-VERSES</div>
-        <h1 className="masthead-title">集句集</h1>
+        <h1 className="sr-only">集句集 · 沈绍文集句诗集</h1>
+        <img
+          className="masthead-calligraphy"
+          src={titleCalligraphy}
+          alt="集句集（书名书法题字）"
+        />
+        <p className="masthead-credit">书名题字 · 彭淼</p>
         <div className="masthead-sub">沈绍文 集句诗集</div>
         <p className="masthead-tag">采古人之句，成我之心章</p>
         <div className="masthead-stats">

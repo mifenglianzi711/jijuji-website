@@ -148,10 +148,24 @@ textarea {
 
 /* ---------- masthead ---------- */
 .masthead {
-  padding: 64px 0 44px;
+  padding: 262px 0 48px;
   text-align: center;
   border-bottom: 1px solid var(--line-soft);
-  background: linear-gradient(180deg, rgba(236, 226, 207, 0.55), rgba(244, 238, 226, 0));
+  background-repeat: no-repeat;
+  background-position: top center;
+  background-size: min(620px, 96%) auto;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .masthead-kicker {
@@ -161,14 +175,19 @@ textarea {
   margin-bottom: 14px;
 }
 
-.masthead-title {
-  font-family: var(--kai);
-  font-size: 72px;
-  font-weight: 700;
-  letter-spacing: 18px;
-  padding-left: 18px;
-  line-height: 1.15;
-  color: var(--ink);
+.masthead-calligraphy {
+  display: block;
+  margin: 0 auto;
+  height: clamp(92px, 15vw, 152px);
+  width: auto;
+  max-width: 94%;
+}
+
+.masthead-credit {
+  margin-top: 14px;
+  font-size: 13px;
+  letter-spacing: 3px;
+  color: var(--gold);
 }
 
 .masthead-sub {
@@ -1042,13 +1061,17 @@ textarea {
   }
 
   .masthead {
-    padding: 40px 0 30px;
+    padding: 172px 0 32px;
+    background-size: min(430px, 100%) auto;
   }
 
-  .masthead-title {
-    font-size: 48px;
-    letter-spacing: 12px;
-    padding-left: 12px;
+  .masthead-calligraphy {
+    height: 84px;
+  }
+
+  .masthead-credit {
+    font-size: 12px;
+    letter-spacing: 2px;
   }
 
   .masthead-sub {
