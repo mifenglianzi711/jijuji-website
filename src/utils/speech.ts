@@ -1,5 +1,7 @@
 // 朗读封装：
 // 1. 诗作与集句解析 —— 播放预生成的 neural 女声朗诵音频（见 scripts/generate_audio.py）
+//    诗作每首一条完整音频，停顿、顿挫、韵脚拖长都烘在音频里；
+//    按 audio/timeline.json 记录的句首时间高亮当前句。
 // 2. 用户自写内容（「我的集句」）—— 没有预生成音频，退回浏览器语音合成，并优先挑中文女声
 
 export const speechSupported =
@@ -14,10 +16,16 @@ export interface SpeakOptions {
   onError?: (message: string) => void
 }
 
+interface TimelineEntry {
+  lines: number[]
+  duration: number
+}
+
+type Timeline = Record<string, TimelineEntry>
+
 let session = 0
 let audio: HTMLAudioElement | null = null
 let currentRate = 0.95
-let gapTimer = 0
 
 function pad2(n: number) {
   return String(n).padStart(2, '0')
@@ -26,6 +34,33 @@ function pad2(n: number) {
 function audioUrl(name: string) {
   return new URL(`audio/${name}`, document.baseURI).href
 }
+
+/* ---------------- 句首时间表（音频文件全局共用一份） ---------------- */
+
+let timeline: Timeline | null = null
+let timelinePromise: Promise<Timeline> | null = null
+
+function loadTimeline(): Promise<Timeline> {
+  if (timeline) return Promise.resolve(timeline)
+  if (!timelinePromise) {
+    timelinePromise = fetch(audioUrl('timeline.json'))
+      .then((r) => (r.ok ? r.json() : {}))
+      .then((data: Timeline) => {
+        timeline = data && typeof data === 'object' ? data : {}
+        return timeline
+      })
+      .catch(() => {
+        timelinePromise = null
+        return {}
+      })
+  }
+  return timelinePromise
+}
+
+// 页面一打开就在后台把时间表取回来，点「朗诵」时就不必等网络
+if (typeof window !== 'undefined') void loadTimeline()
+
+/* ---------------- 音频播放 ---------------- */
 
 function getAudio(): HTMLAudioElement {
   if (!audio) {
@@ -41,15 +76,9 @@ export function setRecitationRate(rate: number) {
   if (audio) audio.playbackRate = rate
 }
 
-function clearGap() {
-  if (gapTimer) {
-    window.clearTimeout(gapTimer)
-    gapTimer = 0
-  }
-}
-
 function detachAudio() {
   if (!audio) return
+  audio.ontimeupdate = null
   audio.onended = null
   audio.onerror = null
   audio.pause()
@@ -57,82 +86,90 @@ function detachAudio() {
   audio.load()
 }
 
-function playUrls(urls: string[], opts: SpeakOptions, gapMs: number) {
+function playTrack(url: string, opts: SpeakOptions, key?: string, lineCount = 0) {
   const my = ++session
-  clearGap()
   if (speechSupported) window.speechSynthesis.cancel()
   const el = getAudio()
-  let index = 0
+
+  let starts: number[] = []
+  let lastIdx = -1
 
   const finish = (fn?: () => void) => {
     if (my !== session) return
+    el.ontimeupdate = null
     el.onended = null
     el.onerror = null
     fn?.()
   }
 
-  const playAt = (i: number) => {
-    if (my !== session) return
-    if (i >= urls.length) {
-      finish(() => opts.onDone?.())
-      return
+  const sync = () => {
+    if (my !== session || !starts.length) return
+    const t = el.currentTime + 0.05
+    let idx = 0
+    for (let i = 1; i < starts.length; i++) {
+      if (t >= starts[i]) idx = i
     }
-    index = i
-    opts.onSegment?.(i)
-    el.src = urls[i]
-    el.playbackRate = currentRate
-    const p = el.play()
-    if (p) {
-      p.catch((err: unknown) => {
-        if (my !== session) return
-        if (err instanceof DOMException && err.name === 'AbortError') return
-        finish(() => opts.onError?.('朗诵没能开始播放，请再点一次试试'))
-      })
+    if (idx !== lastIdx) {
+      lastIdx = idx
+      opts.onSegment?.(idx)
     }
   }
 
-  el.onended = () => {
-    if (my !== session) return
-    const next = index + 1
-    if (next >= urls.length) {
-      finish(() => opts.onDone?.())
-      return
+  const useTimeline = (tl: Timeline) => {
+    if (my !== session || !key) return
+    const entry = tl[key]
+    if (entry && Array.isArray(entry.lines) && entry.lines.length) {
+      starts = entry.lines
+    } else if (!starts.length && lineCount > 0 && el.duration) {
+      // 时间表缺这一首时，按句数平分，保证高亮还能走
+      starts = Array.from({ length: lineCount }, (_, i) => (i / lineCount) * el.duration!)
     }
-    if (gapMs > 0) {
-      gapTimer = window.setTimeout(() => playAt(next), gapMs)
-    } else {
-      playAt(next)
-    }
+    sync()
   }
 
-  el.onerror = () => {
-    finish(() => opts.onError?.('朗诵音频加载失败，请检查网络后再试'))
+  if (key && lineCount > 0) {
+    el.ontimeupdate = sync
+    void loadTimeline().then(useTimeline)
   }
 
-  playAt(0)
+  el.src = url
+  el.playbackRate = currentRate
+  el.onended = () => finish(() => opts.onDone?.())
+  el.onerror = () => finish(() => opts.onError?.('朗诵音频加载失败，请检查网络后再试'))
+
+  const p = el.play()
+  if (p) {
+    p.then(() => {
+      if (my === session) sync()
+    }).catch((err: unknown) => {
+      if (my !== session) return
+      if (err instanceof DOMException && err.name === 'AbortError') return
+      finish(() => opts.onError?.('朗诵没能开始播放，请再点一次试试'))
+    })
+  }
 }
 
-/** 朗诵一首诗：逐句播放，每句之间留一口停顿，播到哪句高亮哪句 */
+/** 朗诵一首诗：整首一条音频，播到哪句高亮哪句 */
 export function speakPoem(num: number, lineCount: number, opts: SpeakOptions = {}) {
-  const urls = Array.from({ length: lineCount }, (_, i) => audioUrl(`p${pad2(num)}-${i + 1}.mp3`))
-  playUrls(urls, opts, 420)
+  const file = `p${pad2(num)}`
+  // timeline.json 里的键是诗序号（"1"、"91"），与音频文件名分开
+  playTrack(audioUrl(`${file}.mp3`), opts, String(num), lineCount)
 }
 
 /** 朗读整段集句解析 */
 export function speakAnalysis(num: number, opts: SpeakOptions = {}) {
-  playUrls([audioUrl(`a${pad2(num)}.mp3`)], opts, 0)
+  playTrack(audioUrl(`a${pad2(num)}.mp3`), opts)
 }
 
 export function stopSpeaking() {
   session++
-  clearGap()
   detachAudio()
   if (speechSupported) window.speechSynthesis.cancel()
 }
 
 /* ---------------- 浏览器语音（自写内容兜底） ---------------- */
 
-const FEMALE_HINT = /xiaoxiao|xiaoyi|xiaobei|xiaoni|tingting|ting-ting|meijia|mei-jia|sinji|sin-ji|yaoyao|huihui|yaoyao|hanhan|lili|xiaohan|xiaomo|xiaoxuan|xiaorui|xiaoshuang|晓晓|晓伊|婷婷|美佳|慧慧|瑶瑶|女/i
+const FEMALE_HINT = /xiaoxiao|xiaoyi|xiaobei|xiaoni|tingting|ting-ting|meijia|mei-jia|sinji|sin-ji|yaoyao|huihui|hanhan|lili|xiaohan|xiaomo|xiaoxuan|xiaorui|xiaoshuang|晓晓|晓伊|婷婷|美佳|慧慧|瑶瑶|女/i
 const MALE_HINT = /yunxi|yunjian|yunyang|yunxia|kangkang|zhiwei|danny|wanlung|yunjhe|云希|云健|云扬|云夏|康康|男/i
 
 function pickChineseVoice(): SpeechSynthesisVoice | null {
