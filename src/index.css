@@ -12,8 +12,10 @@
   --seal-soft: #f3e2db;
   --gold: #8a6d3b;
   --green: #3f6b46;
-  --serif: 'Songti SC', 'Noto Serif SC', 'Source Han Serif SC', 'STSong', 'SimSun', serif;
-  --kai: 'Kaiti SC', 'KaiTi', 'STKaiti', 'Kaiti TC', 'Songti SC', serif;
+  --serif: 'BookSong', 'Songti SC', 'Noto Serif SC', 'Source Han Serif SC', 'STSong', 'SimSun', serif;
+  --kai: 'BookTitleKai', 'Kaiti SC', 'KaiTi', 'STKaiti', 'Songti SC', serif;
+  --toc: 'BookKai', 'Kaiti SC', 'KaiTi', 'STKaiti', serif;
+  --label: 'BookLabel', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
 }
 
 * {
@@ -192,6 +194,8 @@ textarea {
 
 .masthead-sub {
   margin-top: 10px;
+  font-family: var(--kai);
+  font-weight: 400;
   font-size: 17px;
   letter-spacing: 6px;
   color: var(--ink-soft);
@@ -199,7 +203,7 @@ textarea {
 
 .masthead-tag {
   margin-top: 22px;
-  font-family: var(--kai);
+  font-family: var(--serif);
   font-size: 21px;
   letter-spacing: 3px;
   color: var(--seal);
@@ -368,6 +372,7 @@ textarea {
   width: 100%;
   padding: 6px 9px;
   border: 0;
+  font-family: var(--toc);
   border-left: 3px solid transparent;
   border-radius: 6px;
   background: none;
@@ -439,9 +444,10 @@ textarea {
 }
 
 .reader-title h3 {
+  font-family: var(--kai);
+  font-weight: 400;
   font-size: 26px;
   letter-spacing: 4px;
-  font-weight: 700;
 }
 
 .reader-tools {
@@ -525,7 +531,7 @@ textarea {
 .verse {
   margin: 26px 0 24px;
   text-align: center;
-  font-family: var(--kai);
+  font-family: var(--serif);
   line-height: 1.9;
   letter-spacing: 4px;
   transition: font-size 0.15s;
@@ -561,6 +567,7 @@ textarea {
   display: inline-flex;
   align-items: center;
   gap: 7px;
+  font-family: var(--label);
   font-size: 13px;
   letter-spacing: 3px;
   color: var(--gold);
@@ -602,7 +609,7 @@ textarea {
 }
 
 .src-line {
-  font-family: var(--kai);
+  font-family: var(--serif);
   font-size: 19px;
   letter-spacing: 2px;
   line-height: 1.55;
@@ -695,9 +702,10 @@ textarea {
 }
 
 .front-head h3 {
+  font-family: var(--kai);
+  font-weight: 400;
   font-size: 21px;
   letter-spacing: 3px;
-  font-weight: 700;
   color: var(--seal-deep);
 }
 
@@ -780,7 +788,7 @@ textarea {
 }
 
 .line-inputs input {
-  font-family: var(--kai);
+  font-family: var(--serif);
   font-size: 17px;
   letter-spacing: 1px;
 }
@@ -860,6 +868,8 @@ textarea {
 }
 
 .work-head h4 {
+  font-family: var(--kai);
+  font-weight: 400;
   font-size: 18px;
   letter-spacing: 2px;
   color: var(--seal-deep);
@@ -871,7 +881,7 @@ textarea {
 }
 
 .work-verse {
-  font-family: var(--kai);
+  font-family: var(--serif);
   font-size: 19px;
   letter-spacing: 2px;
   text-align: center;
@@ -926,7 +936,7 @@ textarea {
 
 .quiz-line {
   margin: 12px 0 22px;
-  font-family: var(--kai);
+  font-family: var(--serif);
   font-size: 30px;
   letter-spacing: 4px;
   color: var(--ink);
