@@ -13,9 +13,9 @@
   --gold: #8a6d3b;
   --green: #3f6b46;
   --serif: 'BookSong', 'Songti SC', 'Noto Serif SC', 'Source Han Serif SC', 'STSong', 'SimSun', serif;
-  --kai: 'BookTitleKai', 'Kaiti SC', 'KaiTi', 'STKaiti', 'Songti SC', serif;
   --toc: 'BookKai', 'Kaiti SC', 'KaiTi', 'STKaiti', serif;
   --label: 'BookLabel', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --ink-deep: #171310;
 }
 
 * {
@@ -100,9 +100,9 @@ textarea {
   width: 36px;
   height: 36px;
   border-radius: 6px;
-  background: var(--seal);
+  background: var(--ink);
   color: #fdf6ea;
-  font-family: var(--kai);
+  font-family: var(--serif);
   font-size: 21px;
   line-height: 1;
   box-shadow: inset 0 0 0 2px rgba(255, 246, 230, 0.25);
@@ -193,7 +193,7 @@ textarea {
 
 .masthead-sub {
   margin-top: 10px;
-  font-family: var(--kai);
+  font-family: var(--serif);
   font-weight: 400;
   font-size: 17px;
   letter-spacing: 6px;
@@ -236,10 +236,10 @@ textarea {
 
 .sec-kicker {
   display: inline-block;
-  font-family: var(--kai);
+  font-family: var(--serif);
   font-size: 14px;
   color: #fdf6ea;
-  background: var(--seal);
+  background: var(--ink);
   width: 26px;
   height: 26px;
   line-height: 26px;
@@ -320,8 +320,8 @@ textarea {
 }
 
 .chip.active {
-  background: var(--seal);
-  border-color: var(--seal);
+  background: var(--ink);
+  border-color: var(--ink);
   color: #fdf6ea;
 }
 
@@ -443,7 +443,7 @@ textarea {
 }
 
 .reader-title h3 {
-  font-family: var(--kai);
+  font-family: var(--serif);
   font-weight: 400;
   font-size: 26px;
   letter-spacing: 4px;
@@ -490,14 +490,14 @@ textarea {
 }
 
 .btn.primary {
-  background: var(--seal);
-  border-color: var(--seal);
+  background: var(--ink);
+  border-color: var(--ink);
   color: #fdf6ea;
   letter-spacing: 1px;
 }
 
 .btn.primary:hover {
-  background: var(--seal-deep);
+  background: var(--ink-deep);
   color: #fdf6ea;
 }
 
@@ -579,7 +579,7 @@ textarea {
   width: 5px;
   height: 14px;
   border-radius: 2px;
-  background: var(--seal);
+  background: var(--ink);
 }
 
 .src-list {
@@ -701,7 +701,7 @@ textarea {
 }
 
 .front-head h3 {
-  font-family: var(--kai);
+  font-family: var(--serif);
   font-weight: 400;
   font-size: 21px;
   letter-spacing: 3px;
@@ -867,7 +867,7 @@ textarea {
 }
 
 .work-head h4 {
-  font-family: var(--kai);
+  font-family: var(--serif);
   font-weight: 400;
   font-size: 18px;
   letter-spacing: 2px;
