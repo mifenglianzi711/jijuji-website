@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import poemsData from '../data/poems.json'
 import type { Poem } from '../types'
 import PoemReader from './PoemReader'
@@ -40,11 +40,18 @@ export default function ReadSection() {
     }
   }, [filtered, selected])
 
-  const itemRef = (el: HTMLButtonElement | null) => {
-    if (el && el.dataset.active === '1') {
-      el.scrollIntoView({ block: 'nearest' })
-    }
-  }
+  // 只在目录框内部滚动到选中项，别把整页带下去（首屏会被卷走）
+  const listRef = useRef<HTMLDivElement | null>(null)
+  useEffect(() => {
+    const list = listRef.current
+    if (!list) return
+    const el = list.querySelector<HTMLElement>('.cat-item.active')
+    if (!el) return
+    const lr = list.getBoundingClientRect()
+    const er = el.getBoundingClientRect()
+    if (er.top < lr.top) list.scrollTop += er.top - lr.top
+    else if (er.bottom > lr.bottom) list.scrollTop += er.bottom - lr.bottom
+  }, [selected, filtered])
 
   return (
     <section id="read" className="section">
@@ -97,14 +104,13 @@ export default function ReadSection() {
               </button>
             </div>
           )}
-          <div className="cat-list" role="list">
+          <div className="cat-list" role="list" ref={listRef}>
             {filtered.length === 0 && <p className="empty">没有符合条件的诗，试试别的关键词。</p>}
             {filtered.map((p) => (
               <button
                 key={p.num}
                 type="button"
                 role="listitem"
-                ref={itemRef}
                 data-active={p.num === selected ? '1' : '0'}
                 className={`cat-item ${p.num === selected ? 'active' : ''}`}
                 onClick={() => setSelected(p.num)}

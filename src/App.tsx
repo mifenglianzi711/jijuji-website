@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import poemsData from './data/poems.json'
 import type { Poem } from './types'
 import titleFull from './assets/title-full.png'
@@ -29,23 +30,28 @@ function Masthead() {
     <section
       id="top"
       className="masthead"
-      style={{ backgroundImage: `url(${coverOrnament})` }}
+      style={{ '--orn': `url(${coverOrnament})` } as CSSProperties}
     >
       <div className="wrap masthead-in">
-        <div className="masthead-kicker">A COLLECTION OF CENTO-VERSES</div>
-        <h1 className="sr-only">集句集 · 沈绍文集句诗集</h1>
-        <img
-          className="masthead-calligraphy"
-          src={titleFull}
-          alt="集句集 书法题字全幅（含落款与印章）"
-        />
-        <p className="masthead-credit">书名题字 · 彭淼</p>
-        <div className="masthead-sub">{trad('沈绍文 集句诗集')}</div>
-        <p className="masthead-tag">采古人之句，成我之心章</p>
-        <div className="masthead-stats">
-          <span>{poems.length} 首集句</span>
-          <span>{sourceCount} 句溯源</span>
-          <span>{dynastyLine}</span>
+        <div className="masthead-scroll">
+          <span className="masthead-mark" aria-hidden="true">
+            集
+          </span>
+          <div className="masthead-kicker">A COLLECTION OF CENTO-VERSES</div>
+          <h1 className="sr-only">集句集 · 沈绍文集句诗集</h1>
+          <img
+            className="masthead-calligraphy"
+            src={titleFull}
+            alt="集句集 书法题字全幅（含落款与印章）"
+          />
+          <p className="masthead-credit">书名题字 · 彭淼</p>
+          <div className="masthead-sub">{trad('沈绍文 集句诗集')}</div>
+          <p className="masthead-tag">采古人之句，成我之心章</p>
+          <div className="masthead-stats">
+            <span>{poems.length} 首集句</span>
+            <span>{sourceCount} 句溯源</span>
+            <span>{dynastyLine}</span>
+          </div>
         </div>
       </div>
     </section>
