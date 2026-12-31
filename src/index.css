@@ -16,7 +16,6 @@
   --toc: 'BookKai', 'Kaiti SC', 'KaiTi', 'STKaiti', serif;
   --title-song: 'TitleSongTC', 'Songti TC', 'PMingLiU', 'Noto Serif TC', serif;
   --label: 'BookLabel', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
-  --ink-deep: #171310;
 }
 
 * {
@@ -101,12 +100,12 @@ textarea {
   width: 36px;
   height: 36px;
   border-radius: 6px;
-  background: var(--ink);
-  color: #fdf6ea;
+  background: var(--card-2);
+  border: 2px solid var(--seal);
+  color: var(--seal);
   font-family: var(--serif);
   font-size: 21px;
   line-height: 1;
-  box-shadow: inset 0 0 0 2px rgba(255, 246, 230, 0.25);
 }
 
 .brand-text {
@@ -240,11 +239,12 @@ textarea {
   display: inline-block;
   font-family: var(--serif);
   font-size: 14px;
-  color: #fdf6ea;
-  background: var(--ink);
+  color: var(--seal);
+  background: transparent;
+  border: 1px solid var(--seal);
   width: 26px;
   height: 26px;
-  line-height: 26px;
+  line-height: 24px;
   text-align: center;
   border-radius: 4px;
   margin-right: 10px;
@@ -323,9 +323,9 @@ textarea {
 }
 
 .chip.active {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: #fdf6ea;
+  background: var(--seal-soft);
+  border-color: var(--seal);
+  color: var(--seal-deep);
 }
 
 .catalog .chips {
@@ -493,15 +493,15 @@ textarea {
 }
 
 .btn.primary {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: #fdf6ea;
+  background: var(--seal-soft);
+  border-color: var(--seal);
+  color: var(--seal-deep);
   letter-spacing: 1px;
 }
 
 .btn.primary:hover {
-  background: var(--ink-deep);
-  color: #fdf6ea;
+  background: #ecd3c9;
+  color: var(--seal-deep);
 }
 
 .btn.active {
@@ -582,7 +582,7 @@ textarea {
   width: 5px;
   height: 14px;
   border-radius: 2px;
-  background: var(--ink);
+  background: var(--seal);
 }
 
 .src-list {
