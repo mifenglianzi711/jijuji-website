@@ -9,6 +9,7 @@ import FrontMatterSection from './components/FrontMatterSection'
 import ComposeSection from './components/ComposeSection'
 import QuizSection from './components/QuizSection'
 import Footer from './components/Footer'
+import { SECTIONS } from './components/sections'
 import { trad } from './utils/trad'
 
 const poems = poemsData as Poem[]
@@ -53,6 +54,20 @@ function Masthead() {
             <span>{dynastyLine}</span>
           </div>
         </div>
+        <nav className="hero-nav" aria-label="板块入口">
+          {SECTIONS.map((s) => (
+            <a key={s.id} href={`#${s.id}`} className="hero-nav-card">
+              <span className="hero-nav-icon" aria-hidden="true">
+                {s.icon}
+              </span>
+              <span className="hero-nav-text">
+                <strong>{trad(s.label)}</strong>
+                <small>{s.desc}</small>
+              </span>
+              <span className="hero-nav-chev" aria-hidden="true" />
+            </a>
+          ))}
+        </nav>
       </div>
     </section>
   )
