@@ -13,7 +13,8 @@ export default function Header() {
     const update = () => {
       raf = 0
       setScrolled(window.scrollY > 8)
-      const line = 150 // 顶栏下缘再往下一点，进入该段才算
+      const bar = document.querySelector('.topbar')?.getBoundingClientRect().height ?? 65
+      const line = bar + 60 // 顶栏下缘再往下一点，进入该段才算
       let cur: SectionId | null = null
       for (const s of SECTIONS) {
         const el = document.getElementById(s.id)

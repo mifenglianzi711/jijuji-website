@@ -2,10 +2,13 @@ import poemsData from './data/poems.json'
 import type { Poem } from './types'
 import titleFull from './assets/title-full.png'
 import Header from './components/Header'
+import GuideSection from './components/GuideSection'
 import ReadSection from './components/ReadSection'
 import FrontMatterSection from './components/FrontMatterSection'
+import FaqSection from './components/FaqSection'
 import ComposeSection from './components/ComposeSection'
 import QuizSection from './components/QuizSection'
+import EssaysSection from './components/EssaysSection'
 import Footer from './components/Footer'
 import { SECTIONS } from './components/sections'
 import { trad } from './utils/trad'
@@ -80,10 +83,13 @@ export default function App() {
       <Header />
       <main>
         <Masthead />
+        <GuideSection />
         <ReadSection />
         <FrontMatterSection />
+        <FaqSection />
         <ComposeSection />
         <QuizSection />
+        <EssaysSection />
       </main>
       <Footer />
     </>

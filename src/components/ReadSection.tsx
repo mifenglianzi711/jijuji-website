@@ -57,7 +57,7 @@ export default function ReadSection() {
     <section id="read" className="section">
       <div className="wrap">
       <div className="section-head">
-        <span className="sec-kicker">01</span>
+        <span className="sec-kicker">02</span>
         <h2>{trad('读诗')}</h2>
         <p>全书 91 首，完整收录。从目录点开任意一首，看诗句、逐句溯源与集句解析，可整首朗读。</p>
       </div>

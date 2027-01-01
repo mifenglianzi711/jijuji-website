@@ -31,21 +31,6 @@ const CARDS: Card[] = [
     meta: '梁瑞东 作',
     paras: fm.preface,
     mark: '序',
-  },
-  {
-    key: 'authorBio',
-    title: '作者简介',
-    meta: '沈绍文',
-    paras: fm.authorBio,
-    mark: '傳',
-    defaultOpen: true,
-  },
-  {
-    key: 'afterword',
-    title: fm.afterwordTitle,
-    meta: '沈绍文 作',
-    paras: fm.afterword,
-    mark: '跋',
     className: 'span-2',
   },
 ]
@@ -95,9 +80,9 @@ export default function FrontMatterSection() {
     <section id="front" className="section">
       <div className="wrap">
         <div className="section-head">
-          <span className="sec-kicker">02</span>
+          <span className="sec-kicker">03</span>
           <h2>{trad('卷首')}</h2>
-          <p>先懂集句，再读诗。以下是原书卷首与卷末的导读文字，按原文录入。</p>
+          <p>先懂集句，再读诗。原书卷首的《何谓集句诗》与梁瑞东序，按原文录入。</p>
         </div>
 
         <div className="front-actions">

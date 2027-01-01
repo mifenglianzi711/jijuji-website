@@ -25,6 +25,14 @@ export interface FrontMatter {
   afterword: string[]
 }
 
+export interface Essay {
+  id: string
+  title: string
+  meta: string
+  mark?: string
+  paras: string[]
+}
+
 export interface MyWork {
   id: string
   title: string
