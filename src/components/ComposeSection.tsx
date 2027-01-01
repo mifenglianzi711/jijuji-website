@@ -5,6 +5,7 @@ import { loadWorks, saveWorks } from '../utils/storage'
 import { speakSegments, speechSupported, stopSpeaking } from '../utils/speech'
 import { trad } from '../utils/trad'
 import { WALL_PAGE, fetchWall, postWall } from '../utils/wall'
+import { WALL_ENABLED } from '../data/supabase'
 
 const emptySources = () => [0, 1, 2, 3].map(() => ({ work: '', author: '', dynasty: '' }))
 
@@ -76,11 +77,12 @@ export default function ComposeSection() {
   const [submitting, setSubmitting] = useState(false)
 
   const [wall, setWall] = useState<WallWork[]>([])
-  const [wallState, setWallState] = useState<'loading' | 'ready' | 'error'>('loading')
+  const [wallState, setWallState] = useState<'loading' | 'ready' | 'error'>(WALL_ENABLED ? 'loading' : 'ready')
   const [wallMore, setWallMore] = useState(false)
   const [wallMoreLoading, setWallMoreLoading] = useState(false)
 
   useEffect(() => {
+    if (!WALL_ENABLED) return
     let alive = true
     fetchWall(0)
       .then((rows) => {
@@ -158,6 +160,11 @@ export default function ComposeSection() {
     setAnalysis('')
     setHint('')
 
+    if (!WALL_ENABLED) {
+      setMessage('已存入「我的集句」，只保存在你这台设备的浏览器里。')
+      return
+    }
+
     setSubmitting(true)
     setMessage('正在贴到集句墙…')
     try {
@@ -183,7 +190,7 @@ export default function ComposeSection() {
   const borrow = () => {
     const idx = lines.findIndex((l) => !l.trim())
     if (idx < 0) {
-      setHint('四句都齐了，直接点「存入并贴到集句墙」吧。')
+      setHint(WALL_ENABLED ? '四句都齐了，直接点「存入并贴到集句墙」吧。' : '四句都齐了，直接点「存入我的集句」吧。')
       return
     }
     const used = new Set(lines.map((l) => l.trim()).filter(Boolean))
@@ -206,7 +213,7 @@ export default function ComposeSection() {
     const next = works.filter((w) => w.id !== id)
     setWorks(next)
     saveWorks(next)
-    setMessage('已从「我的集句」删除（集句墙上的那一首不受影响）。')
+    setMessage(WALL_ENABLED ? '已从「我的集句」删除（集句墙上的那一首不受影响）。' : '已从「我的集句」删除。')
   }
 
   const speak = (id: string, verse: string[]) => {
@@ -252,7 +259,9 @@ export default function ComposeSection() {
         <span className="sec-kicker">06</span>
         <h2>{trad('试笔')}</h2>
         <p>
-          照书里的规矩自己拼一首：先定题，再各取古人一句凑成四句，逐句写明出处。写好后存入「我的集句」，并贴到下面的集句墙给所有人看。
+          {WALL_ENABLED
+            ? '照书里的规矩自己拼一首：先定题，再各取古人一句凑成四句，逐句写明出处。写好后存入「我的集句」，并贴到下面的集句墙给所有人看。'
+            : '照书里的规矩自己拼一首：先定题，再各取古人一句凑成四句，逐句写明出处。写好存下来，可朗读、可复制。'}
         </p>
       </div>
 
@@ -311,7 +320,9 @@ export default function ComposeSection() {
                   })}
                 </div>
                 <p className="compose-demo-foot">
-                  照这个样式来：先摆四句，再逐句写明出处，最后用几句话说说四句怎么起承转合。写好点「存入并贴到集句墙」，大家都能看到。
+                  {WALL_ENABLED
+                    ? '照这个样式来：先摆四句，再逐句写明出处，最后用几句话说说四句怎么起承转合。写好点「存入并贴到集句墙」，大家都能看到。'
+                    : '照这个样式来：先摆四句，再逐句写明出处，最后用几句话说说四句怎么起承转合。存在这里只留给自己看，不用怕写不好。'}
                 </p>
               </div>
             )}
@@ -329,17 +340,19 @@ export default function ComposeSection() {
             />
           </div>
 
-          <div className="field">
-            <label htmlFor="c-author">署名（选填，会公开显示在集句墙上）</label>
-            <input
-              id="c-author"
-              type="text"
-              value={author}
-              onChange={(e) => setAuthor(e.target.value)}
-              placeholder="可不填，默认「无名氏」"
-              maxLength={20}
-            />
-          </div>
+          {WALL_ENABLED && (
+            <div className="field">
+              <label htmlFor="c-author">署名（选填，会公开显示在集句墙上）</label>
+              <input
+                id="c-author"
+                type="text"
+                value={author}
+                onChange={(e) => setAuthor(e.target.value)}
+                placeholder="可不填，默认「无名氏」"
+                maxLength={20}
+              />
+            </div>
+          )}
 
           <div className="field">
             <label>四句诗</label>
@@ -407,7 +420,7 @@ export default function ComposeSection() {
 
           <div className="form-actions">
             <button type="submit" className="btn primary" disabled={submitting}>
-              {submitting ? '正在贴到集句墙…' : '存入并贴到集句墙'}
+              {!WALL_ENABLED ? '存入我的集句' : submitting ? '正在贴到集句墙…' : '存入并贴到集句墙'}
             </button>
             <button
               type="button"
@@ -433,7 +446,9 @@ export default function ComposeSection() {
           <p className="works-note">这一栏存在你这台设备的浏览器里，只给自己看。</p>
           {works.length === 0 && (
             <p className="empty">
-              还没有存下的作品。左边写好一首，点「存入并贴到集句墙」，它就会留在这里，下次打开还在。
+              {WALL_ENABLED
+                ? '还没有存下的作品。左边写好一首，点「存入并贴到集句墙」，它就会留在这里，下次打开还在。'
+                : '还没有存下的作品。左边写好一首，点「存入我的集句」，它就会留在这里，下次打开还在。'}
             </p>
           )}
           {works.map((w) => (
@@ -480,6 +495,7 @@ export default function ComposeSection() {
         </div>
       </div>
 
+      {WALL_ENABLED && (
       <div className="wall">
         <div className="wall-head">
           <div>
@@ -563,6 +579,7 @@ export default function ComposeSection() {
           </div>
         )}
       </div>
+      )}
       </div>
     </section>
   )
