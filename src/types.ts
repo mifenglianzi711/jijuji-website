@@ -33,6 +33,20 @@ export interface Essay {
   paras: string[]
 }
 
+export interface VideoItem {
+  id: string
+  title: string
+  meta: string
+  desc: string
+  points?: string[]
+  /** 视频号链接（形如 https://weixin.qq.com/sph/xxxxx）；留空 = 未上线占位 */
+  src: string
+  /** 封面图，放 public/video/ 下，如 video/poster.jpg；留空 = 用深咖色占位封面 */
+  poster: string
+  /** 二维码图，如 video/qr.png；留空 = 不显示扫码 */
+  qr: string
+}
+
 export interface MyWork {
   id: string
   title: string

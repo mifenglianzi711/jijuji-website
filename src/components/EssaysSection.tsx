@@ -4,6 +4,7 @@ import essaysData from '../data/essays.json'
 import type { Essay, FrontMatter } from '../types'
 import { trad } from '../utils/trad'
 import Fold from './Fold'
+import VideoFeature from './VideoFeature'
 
 const fm = fmData as FrontMatter
 const essays = essaysData as Essay[]
@@ -50,8 +51,10 @@ export default function EssaysSection() {
         <div className="section-head">
           <span className="sec-kicker">07</span>
           <h2>{trad('文章')}</h2>
-          <p>作者沈绍文的小传、半生行履，以及他写下的文章。</p>
+          <p>作者沈绍文的小传、半生行履、访谈视频，以及他写下的文章。</p>
         </div>
+
+        <VideoFeature />
 
         <div className="essays-grid">
           <aside className="front-card author-card" data-mark="傳">
