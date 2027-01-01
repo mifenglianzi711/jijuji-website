@@ -14,11 +14,11 @@ export default function VideoFeature() {
         return (
           <article key={v.id} className={`video-feature${live ? '' : ' pending'}`}>
             <div
-              className={`video-cover${v.poster ? '' : ' is-placeholder'}`}
+              className={`video-cover${v.poster ? ' has-poster' : ' is-placeholder'}`}
               data-mark="訪"
             >
               {v.poster && <img src={v.poster} alt={trad(v.title)} loading="lazy" />}
-              <span className="video-badge">{trad(v.meta)}</span>
+              {!v.poster && <span className="video-badge">{trad(v.meta)}</span>}
               {!v.poster && (
                 <>
                   <span className="video-cover-frame" aria-hidden="true" />
@@ -57,7 +57,7 @@ export default function VideoFeature() {
                     >
                       ▶ {trad('去视频号观看')}
                     </a>
-                    <span className="video-note">在微信里打开可直接跳转视频号</span>
+                    <span className="video-note">在微信裡打開可直接跳轉視頻號</span>
                   </>
                 ) : (
                   <span className="video-soon">{trad('即将上线 · 敬请期待')}</span>
