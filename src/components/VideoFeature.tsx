@@ -13,9 +13,23 @@ export default function VideoFeature() {
         const live = !!v.src
         return (
           <article key={v.id} className={`video-feature${live ? '' : ' pending'}`}>
-            <div className="video-cover" data-mark="訪">
-              <span className="video-badge">{trad(v.meta)}</span>
+            <div
+              className={`video-cover${v.poster ? '' : ' is-placeholder'}`}
+              data-mark="訪"
+            >
               {v.poster && <img src={v.poster} alt={trad(v.title)} loading="lazy" />}
+              <span className="video-badge">{trad(v.meta)}</span>
+              {!v.poster && (
+                <>
+                  <span className="video-cover-frame" aria-hidden="true" />
+                  <span className="video-vert">{trad(v.title)}</span>
+                  <span className="video-seal" aria-hidden="true">
+                    集
+                  </span>
+                  <span className="video-cover-line" aria-hidden="true" />
+                  <span className="video-cover-sub">沈紹文 · 集句詩集</span>
+                </>
+              )}
               <span className="video-play" aria-hidden="true" />
             </div>
 

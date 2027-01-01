@@ -1,10 +1,28 @@
 import { useState } from 'react'
-import type { MyWork } from '../types'
+import poemsData from '../data/poems.json'
+import type { MyWork, Poem } from '../types'
 import { loadWorks, saveWorks } from '../utils/storage'
 import { speakSegments, speechSupported, stopSpeaking } from '../utils/speech'
 import { trad } from '../utils/trad'
 
 const emptySources = () => [0, 1, 2, 3].map(() => ({ work: '', author: '', dynasty: '' }))
+
+const poems = poemsData as Poem[]
+const DEMO = poems[0]
+const TOTAL_LINES = poems.reduce((n, p) => n + p.lines.length, 0)
+
+/** 书里全部原句 + 出处，供「借一句」抽用 */
+const ALL_LINES: { line: string; work: string; author: string; dynasty: string }[] = poems.flatMap((p) =>
+  p.lines.map((line, i) => {
+    const src = p.sources.find((x) => x.order === i + 1) ?? p.sources[i]
+    return {
+      line,
+      work: src?.work ?? '',
+      author: src?.author ?? '',
+      dynasty: src?.dynasty ?? '',
+    }
+  }),
+)
 
 function formatWork(w: MyWork): string {
   const src = w.sources
@@ -34,6 +52,8 @@ export default function ComposeSection() {
   const [works, setWorks] = useState<MyWork[]>(() => loadWorks())
   const [message, setMessage] = useState('')
   const [speakingId, setSpeakingId] = useState('')
+  const [hint, setHint] = useState('')
+  const [demoOpen, setDemoOpen] = useState(false)
 
   const updateLine = (i: number, v: string) => {
     setLines((cur) => cur.map((x, idx) => (idx === i ? v : x)))
@@ -73,7 +93,26 @@ export default function ComposeSection() {
     setLines(['', '', '', ''])
     setSources(emptySources())
     setAnalysis('')
+    setHint('')
     setMessage('已存入「我的集句」，只保存在你这台设备的浏览器里。')
+  }
+
+  const borrow = () => {
+    const idx = lines.findIndex((l) => !l.trim())
+    if (idx < 0) {
+      setHint('四句都齐了，直接点「存入我的集句」吧。')
+      return
+    }
+    const used = new Set(lines.map((l) => l.trim()).filter(Boolean))
+    const pool = ALL_LINES.filter((x) => !used.has(x.line))
+    const pick = pool[Math.floor(Math.random() * pool.length)]
+    if (!pick) return
+    updateLine(idx, pick.line)
+    updateSource(idx, 'work', pick.work)
+    updateSource(idx, 'author', pick.author)
+    updateSource(idx, 'dynasty', pick.dynasty)
+    const from = [pick.dynasty, pick.author].filter(Boolean).join(' · ')
+    setHint(`第 ${idx + 1} 句借自 ${from}${pick.work}，出处已帮你填好。`)
   }
 
   const remove = (id: string) => {
@@ -142,6 +181,59 @@ export default function ComposeSection() {
             save()
           }}
         >
+          <div className="compose-hint">
+            <div className="compose-hint-head">
+              <span className="block-label">{trad('怎么集一首')}</span>
+              <span className="compose-hint-note">
+                不用自己作诗：书里 {poems.length} 首、{TOTAL_LINES} 句，句句可以借。
+              </span>
+            </div>
+            <ol className="compose-steps">
+              <li>
+                <b>一</b>定题：两个字就够，如「秋思」
+              </li>
+              <li>
+                <b>二</b>借句：四句各取古人一句，凑成起承转合
+              </li>
+              <li>
+                <b>三</b>标出处：朝代、作者、篇名，记不全可只写作者
+              </li>
+            </ol>
+            <div className="compose-hint-actions">
+              <button type="button" className="btn small" onClick={borrow}>
+                ✦ {trad('借一句开头')}
+              </button>
+              <button type="button" className="btn small" onClick={() => setDemoOpen((v) => !v)}>
+                {demoOpen ? trad('收起范例') : trad('看个范例')}
+              </button>
+              {hint && <span className="form-msg">{hint}</span>}
+            </div>
+            {demoOpen && (
+              <div className="compose-demo">
+                <div className="compose-demo-head">
+                  <span className="compose-demo-title">《{trad(DEMO.title)}》</span>
+                  <span className="essays-count">
+                    书里第 {DEMO.num} 首 · {DEMO.lines.length} 句借自古人
+                  </span>
+                </div>
+                <div className="compose-demo-lines">
+                  {DEMO.lines.map((l, i) => {
+                    const src = DEMO.sources.find((x) => x.order === i + 1) ?? DEMO.sources[i]
+                    return (
+                      <div key={i} className="compose-demo-line">
+                        <span>{l}</span>
+                        <em>{src ? `${src.dynasty} · ${src.author}${src.work}` : ''}</em>
+                      </div>
+                    )
+                  })}
+                </div>
+                <p className="compose-demo-foot">
+                  照这个样式来：先摆四句，再逐句写明出处，最后用几句话说说四句怎么起承转合。存在这里只留给自己看，不用怕写不好。
+                </p>
+              </div>
+            )}
+          </div>
+
           <div className="field">
             <label htmlFor="c-title">题</label>
             <input
@@ -163,7 +255,7 @@ export default function ComposeSection() {
                   type="text"
                   value={l}
                   onChange={(e) => updateLine(i, e.target.value)}
-                  placeholder={`第 ${i + 1} 句（古人的原句，七言）`}
+                  placeholder={`第 ${i + 1} 句 · 借古人的一句`}
                   maxLength={20}
                   aria-label={`第 ${i + 1} 句`}
                 />
@@ -213,7 +305,7 @@ export default function ComposeSection() {
               value={analysis}
               onChange={(e) => setAnalysis(e.target.value)}
               rows={4}
-              placeholder="写几句：四句如何起承转合，为什么这样拼。"
+              placeholder="如：首句起，次句承，三句转，末句合——说说四句为什么这样拼。"
             />
           </div>
 
@@ -230,6 +322,7 @@ export default function ComposeSection() {
                 setSources(emptySources())
                 setAnalysis('')
                 setMessage('')
+                setHint('')
               }}
             >
               清空
