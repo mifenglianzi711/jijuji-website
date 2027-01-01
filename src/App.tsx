@@ -87,8 +87,8 @@ export default function App() {
         <ReadSection />
         <FrontMatterSection />
         <FaqSection />
-        <ComposeSection />
         <QuizSection />
+        <ComposeSection />
         <EssaysSection />
       </main>
       <Footer />

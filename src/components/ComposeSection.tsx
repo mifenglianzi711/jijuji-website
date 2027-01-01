@@ -127,7 +127,7 @@ export default function ComposeSection() {
     <section id="compose" className="section">
       <div className="wrap">
       <div className="section-head">
-        <span className="sec-kicker">05</span>
+        <span className="sec-kicker">06</span>
         <h2>{trad('试笔')}</h2>
         <p>
           照书里的规矩自己拼一首：先定题，再各取古人一句凑成四句，逐句写明出处。写好存下来，可朗读、可复制。

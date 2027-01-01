@@ -501,13 +501,13 @@ img {
 
 #read,
 #faq,
-#quiz {
+#compose {
   padding-bottom: 92px;
 }
 
 #guide,
 #front,
-#compose,
+#quiz,
 #essays {
   padding-top: 74px;
   padding-bottom: 88px;
@@ -2323,13 +2323,13 @@ img {
   .section,
   #read,
   #faq,
-  #quiz {
+  #compose {
     padding: 60px 0 56px;
   }
 
   #guide,
   #front,
-  #compose,
+  #quiz,
   #essays {
     padding: 54px 0 60px;
   }
@@ -2577,13 +2577,13 @@ img {
   .section,
   #read,
   #faq,
-  #quiz {
+  #compose {
     padding: 46px 0 48px;
   }
 
   #guide,
   #front,
-  #compose,
+  #quiz,
   #essays {
     padding: 42px 0 50px;
   }
