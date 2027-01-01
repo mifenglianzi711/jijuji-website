@@ -1,11 +1,20 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import poemsData from '../data/poems.json'
-import type { MyWork, Poem } from '../types'
+import type { MyWork, Poem, WallWork } from '../types'
 import { loadWorks, saveWorks } from '../utils/storage'
 import { speakSegments, speechSupported, stopSpeaking } from '../utils/speech'
 import { trad } from '../utils/trad'
+import { WALL_PAGE, fetchWall, postWall } from '../utils/wall'
 
 const emptySources = () => [0, 1, 2, 3].map(() => ({ work: '', author: '', dynasty: '' }))
+
+type SourceMap = { work: string; author: string; dynasty: string }
+type Verse = {
+  title: string
+  lines: string[]
+  sources: SourceMap[]
+  analysis: string
+}
 
 const poems = poemsData as Poem[]
 const DEMO = poems[0]
@@ -24,7 +33,7 @@ const ALL_LINES: { line: string; work: string; author: string; dynasty: string }
   }),
 )
 
-function formatWork(w: MyWork): string {
+function formatWork(w: Verse): string {
   const src = w.sources
     .map((s, i) => {
       const tail = [s.work, s.author, s.dynasty].map((x) => x.trim()).filter(Boolean).join('，')
@@ -44,8 +53,18 @@ function formatWork(w: MyWork): string {
     .join('\n')
 }
 
+function formatDate(iso: string): string {
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return ''
+  const md = `${d.getMonth() + 1}月${d.getDate()}日`
+  return d.getFullYear() === new Date().getFullYear() ? md : `${d.getFullYear()}年${md}`
+}
+
+const wallKey = (id: number) => `wall-${id}`
+
 export default function ComposeSection() {
   const [title, setTitle] = useState('')
+  const [author, setAuthor] = useState('')
   const [lines, setLines] = useState(['', '', '', ''])
   const [sources, setSources] = useState(emptySources)
   const [analysis, setAnalysis] = useState('')
@@ -54,6 +73,46 @@ export default function ComposeSection() {
   const [speakingId, setSpeakingId] = useState('')
   const [hint, setHint] = useState('')
   const [demoOpen, setDemoOpen] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+
+  const [wall, setWall] = useState<WallWork[]>([])
+  const [wallState, setWallState] = useState<'loading' | 'ready' | 'error'>('loading')
+  const [wallMore, setWallMore] = useState(false)
+  const [wallMoreLoading, setWallMoreLoading] = useState(false)
+
+  useEffect(() => {
+    let alive = true
+    fetchWall(0)
+      .then((rows) => {
+        if (!alive) return
+        setWall(rows)
+        setWallMore(rows.length >= WALL_PAGE)
+        setWallState('ready')
+      })
+      .catch(() => {
+        if (alive) setWallState('error')
+      })
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  const loadMore = async () => {
+    if (wallMoreLoading) return
+    setWallMoreLoading(true)
+    try {
+      const rows = await fetchWall(wall.length)
+      setWall((cur) => {
+        const seen = new Set(cur.map((w) => w.id))
+        return [...cur, ...rows.filter((w) => !seen.has(w.id))]
+      })
+      setWallMore(rows.length >= WALL_PAGE)
+    } catch {
+      // 加载更多失败时保留已有列表，按钮可再点一次
+    } finally {
+      setWallMoreLoading(false)
+    }
+  }
 
   const updateLine = (i: number, v: string) => {
     setLines((cur) => cur.map((x, idx) => (idx === i ? v : x)))
@@ -62,7 +121,8 @@ export default function ComposeSection() {
     setSources((cur) => cur.map((s, idx) => (idx === i ? { ...s, [key]: v } : s)))
   }
 
-  const save = () => {
+  const save = async () => {
+    if (submitting) return
     const t = title.trim()
     if (!t) {
       setMessage('先给这首集句起个题。')
@@ -74,16 +134,19 @@ export default function ComposeSection() {
       setMessage(`第 ${missing + 1} 句还空着，把四句填齐再存。`)
       return
     }
+    const cleanSources = sources.map((s) => ({
+      work: s.work.trim(),
+      author: s.author.trim(),
+      dynasty: s.dynasty.trim(),
+    }))
+    const cleanAnalysis = analysis.trim()
+    const cleanAuthor = author.trim()
     const work: MyWork = {
       id: `${Date.now()}`,
       title: t,
       lines: cleanLines,
-      sources: sources.map((s) => ({
-        work: s.work.trim(),
-        author: s.author.trim(),
-        dynasty: s.dynasty.trim(),
-      })),
-      analysis: analysis.trim(),
+      sources: cleanSources,
+      analysis: cleanAnalysis,
       createdAt: Date.now(),
     }
     const next = [work, ...works]
@@ -94,13 +157,33 @@ export default function ComposeSection() {
     setSources(emptySources())
     setAnalysis('')
     setHint('')
-    setMessage('已存入「我的集句」，只保存在你这台设备的浏览器里。')
+
+    setSubmitting(true)
+    setMessage('正在贴到集句墙…')
+    try {
+      const posted = await postWall({
+        title: t,
+        lines: cleanLines,
+        sources: cleanSources,
+        analysis: cleanAnalysis,
+        author: cleanAuthor,
+      })
+      setWall((cur) => [posted, ...cur.filter((w) => w.id !== posted.id)])
+      setWallState('ready')
+      setMessage('已存入「我的集句」，并贴上了集句墙，所有人都能看到。')
+    } catch {
+      setMessage(
+        `已存入「我的集句」。集句墙暂时没连上，这首没能贴上去（${t}）。`,
+      )
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   const borrow = () => {
     const idx = lines.findIndex((l) => !l.trim())
     if (idx < 0) {
-      setHint('四句都齐了，直接点「存入我的集句」吧。')
+      setHint('四句都齐了，直接点「存入并贴到集句墙」吧。')
       return
     }
     const used = new Set(lines.map((l) => l.trim()).filter(Boolean))
@@ -123,24 +206,24 @@ export default function ComposeSection() {
     const next = works.filter((w) => w.id !== id)
     setWorks(next)
     saveWorks(next)
-    setMessage('已从「我的集句」删除。')
+    setMessage('已从「我的集句」删除（集句墙上的那一首不受影响）。')
   }
 
-  const speak = (w: MyWork) => {
-    if (speakingId === w.id) {
+  const speak = (id: string, verse: string[]) => {
+    if (speakingId === id) {
       stopSpeaking()
       setSpeakingId('')
       return
     }
-    setSpeakingId(w.id)
-    speakSegments(w.lines, {
+    setSpeakingId(id)
+    speakSegments(verse, {
       rate: 0.95,
       onDone: () => setSpeakingId(''),
       onError: () => setSpeakingId(''),
     })
   }
 
-  const copy = async (w: MyWork) => {
+  const copy = async (w: Verse) => {
     const text = formatWork(w)
     let ok = false
     try {
@@ -169,7 +252,7 @@ export default function ComposeSection() {
         <span className="sec-kicker">06</span>
         <h2>{trad('试笔')}</h2>
         <p>
-          照书里的规矩自己拼一首：先定题，再各取古人一句凑成四句，逐句写明出处。写好存下来，可朗读、可复制。
+          照书里的规矩自己拼一首：先定题，再各取古人一句凑成四句，逐句写明出处。写好后存入「我的集句」，并贴到下面的集句墙给所有人看。
         </p>
       </div>
 
@@ -228,7 +311,7 @@ export default function ComposeSection() {
                   })}
                 </div>
                 <p className="compose-demo-foot">
-                  照这个样式来：先摆四句，再逐句写明出处，最后用几句话说说四句怎么起承转合。存在这里只留给自己看，不用怕写不好。
+                  照这个样式来：先摆四句，再逐句写明出处，最后用几句话说说四句怎么起承转合。写好点「存入并贴到集句墙」，大家都能看到。
                 </p>
               </div>
             )}
@@ -242,6 +325,18 @@ export default function ComposeSection() {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="给这首集句起个题目，如：秋思"
+              maxLength={20}
+            />
+          </div>
+
+          <div className="field">
+            <label htmlFor="c-author">署名（选填，会公开显示在集句墙上）</label>
+            <input
+              id="c-author"
+              type="text"
+              value={author}
+              onChange={(e) => setAuthor(e.target.value)}
+              placeholder="可不填，默认「无名氏」"
               maxLength={20}
             />
           </div>
@@ -305,19 +400,21 @@ export default function ComposeSection() {
               value={analysis}
               onChange={(e) => setAnalysis(e.target.value)}
               rows={4}
+              maxLength={300}
               placeholder="如：首句起，次句承，三句转，末句合——说说四句为什么这样拼。"
             />
           </div>
 
           <div className="form-actions">
-            <button type="submit" className="btn primary">
-              存入我的集句
+            <button type="submit" className="btn primary" disabled={submitting}>
+              {submitting ? '正在贴到集句墙…' : '存入并贴到集句墙'}
             </button>
             <button
               type="button"
               className="btn"
               onClick={() => {
                 setTitle('')
+                setAuthor('')
                 setLines(['', '', '', ''])
                 setSources(emptySources())
                 setAnalysis('')
@@ -333,9 +430,10 @@ export default function ComposeSection() {
 
         <div className="works">
           <h3 className="works-title">{trad('我的集句')}（{works.length}）</h3>
+          <p className="works-note">这一栏存在你这台设备的浏览器里，只给自己看。</p>
           {works.length === 0 && (
             <p className="empty">
-              还没有存下的作品。左边写好一首，点「存入我的集句」，它就会留在这里，下次打开还在。
+              还没有存下的作品。左边写好一首，点「存入并贴到集句墙」，它就会留在这里，下次打开还在。
             </p>
           )}
           {works.map((w) => (
@@ -344,7 +442,7 @@ export default function ComposeSection() {
                 <h4>{trad(w.title)}</h4>
                 <div className="work-actions">
                   {speechSupported && (
-                    <button type="button" className="btn small" onClick={() => speak(w)}>
+                    <button type="button" className="btn small" onClick={() => speak(w.id, w.lines)}>
                       {speakingId === w.id ? '◼ 停止' : '▶ 朗读'}
                     </button>
                   )}
@@ -380,6 +478,90 @@ export default function ComposeSection() {
             </article>
           ))}
         </div>
+      </div>
+
+      <div className="wall">
+        <div className="wall-head">
+          <div>
+            <h3 className="works-title">
+              {trad('集句墙')}
+              {wallState === 'ready' && (
+                <span className="wall-count">
+                  {wall.length}
+                  {wallMore ? '+' : ''} 首
+                </span>
+              )}
+            </h3>
+            <p className="wall-sub">
+              大家贴在这里的集句，最新在前。你写好的诗存入后也会贴到墙上，所有人都能看到。
+            </p>
+          </div>
+          {wallState === 'ready' && wallMore && (
+            <button type="button" className="btn small" onClick={loadMore} disabled={wallMoreLoading}>
+              {wallMoreLoading ? '正在加载…' : '加载更多'}
+            </button>
+          )}
+        </div>
+
+        {wallState === 'loading' && <p className="empty">正在揭开集句墙…</p>}
+        {wallState === 'error' && (
+          <p className="empty">
+            集句墙暂时没连上，过会儿再来看看。你写的诗可以先存在「我的集句」。
+          </p>
+        )}
+        {wallState === 'ready' && wall.length === 0 && (
+          <p className="empty">墙上还空着，等你来贴第一首。</p>
+        )}
+
+        {wall.length > 0 && (
+          <div className="wall-grid">
+            {wall.map((w) => {
+              const key = wallKey(w.id)
+              return (
+                <article key={w.id} className="wall-card">
+                  <div className="work-head">
+                    <h4>{trad(w.title)}</h4>
+                    <div className="work-actions">
+                      {speechSupported && (
+                        <button type="button" className="btn small" onClick={() => speak(key, w.lines)}>
+                          {speakingId === key ? '◼ 停止' : '▶ 朗读'}
+                        </button>
+                      )}
+                      <button type="button" className="btn small" onClick={() => copy(w)}>
+                        复制
+                      </button>
+                    </div>
+                  </div>
+                  <div className="work-verse">
+                    <p>
+                      {w.lines[0]}，{w.lines[1]}。
+                    </p>
+                    <p>
+                      {w.lines[2]}，{w.lines[3]}。
+                    </p>
+                  </div>
+                  {w.sources.some((s) => s.work || s.author || s.dynasty) && (
+                    <ul className="work-src">
+                      {w.sources.map((s, i) => {
+                        const tail = [s.work, s.author, s.dynasty].filter(Boolean).join('，')
+                        return tail ? (
+                          <li key={i}>
+                            句{i + 1}：{w.lines[i]} —— {tail}
+                          </li>
+                        ) : null
+                      })}
+                    </ul>
+                  )}
+                  {w.analysis && <p className="work-ana">{w.analysis}</p>}
+                  <div className="wall-meta">
+                    <span className="wall-by">{w.author ? trad(w.author) : trad('无名氏')}</span>
+                    <span>{formatDate(w.created_at)}</span>
+                  </div>
+                </article>
+              )
+            })}
+          </div>
+        )}
       </div>
       </div>
     </section>

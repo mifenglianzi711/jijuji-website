@@ -55,3 +55,16 @@ export interface MyWork {
   analysis: string
   createdAt: number
 }
+
+/** 集句墙上的一条公开作品（Supabase public.jijuji_works） */
+export interface WallWork {
+  id: number
+  created_at: string
+  title: string
+  lines: string[]
+  sources: { work: string; author: string; dynasty: string }[]
+  analysis: string
+  author: string
+}
+
+export type WallInput = Omit<WallWork, 'id' | 'created_at'>
