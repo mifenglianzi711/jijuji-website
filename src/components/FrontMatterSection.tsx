@@ -95,7 +95,7 @@ export default function FrontMatterSection() {
     <section id="front" className="section">
       <div className="wrap">
         <div className="section-head">
-          <span className="sec-kicker">二</span>
+          <span className="sec-kicker">02</span>
           <h2>{trad('卷首')}</h2>
           <p>先懂集句，再读诗。以下是原书卷首与卷末的导读文字，按原文录入。</p>
         </div>

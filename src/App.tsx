@@ -1,8 +1,6 @@
-import type { CSSProperties } from 'react'
 import poemsData from './data/poems.json'
 import type { Poem } from './types'
 import titleFull from './assets/title-full.png'
-import coverOrnament from './assets/cover-ornament.png'
 import Header from './components/Header'
 import ReadSection from './components/ReadSection'
 import FrontMatterSection from './components/FrontMatterSection'
@@ -24,42 +22,45 @@ const dynastyCounts = poems
 const dynastyLine = ['唐', '宋', '元', '明', '清']
   .filter((d) => dynastyCounts[d])
   .map((d) => `${d} ${dynastyCounts[d]}`)
-  .join(' · ')
+  .join(' / ')
 
 function Masthead() {
   return (
-    <section
-      id="top"
-      className="masthead"
-      style={{ '--orn': `url(${coverOrnament})` } as CSSProperties}
-    >
+    <section id="top" className="masthead">
       <div className="wrap masthead-in">
-        <div className="masthead-scroll">
-          <span className="masthead-mark" aria-hidden="true">
-            集
+        <div className="masthead-meta">
+          <span>
+            <strong>{trad('沈绍文 集句诗集')}</strong>
           </span>
-          <div className="masthead-kicker">A COLLECTION OF CENTO-VERSES</div>
-          <h1 className="sr-only">集句集 · 沈绍文集句诗集</h1>
-          <img
-            className="masthead-calligraphy"
-            src={titleFull}
-            alt="集句集 书法题字全幅（含落款与印章）"
-          />
-          <p className="masthead-credit">书名题字 · 彭淼</p>
-          <div className="masthead-sub">{trad('沈绍文 集句诗集')}</div>
-          <p className="masthead-tag">采古人之句，成我之心章</p>
-          <div className="masthead-stats">
-            <span>{poems.length} 首集句</span>
-            <span>{sourceCount} 句溯源</span>
-            <span>{dynastyLine}</span>
+          <span>第一版　二〇二六年十月</span>
+        </div>
+        <div className="masthead-grid">
+          <div className="masthead-lead">
+            <h1 className="masthead-title">集句集</h1>
+            <p className="masthead-tag">采古人之句，成我之心章</p>
+            <div className="masthead-stats">
+              <span>
+                <b>{poems.length}</b> 首集句
+              </span>
+              <span>
+                <b>{sourceCount}</b> 句溯源
+              </span>
+            </div>
+            <p className="masthead-dyn">{dynastyLine}</p>
           </div>
+          <figure className="masthead-plate">
+            <img
+              className="masthead-calligraphy"
+              src={titleFull}
+              alt="集句集 书法题字全幅（含落款与印章）"
+            />
+            <figcaption className="masthead-credit">书名题字　彭淼</figcaption>
+          </figure>
         </div>
         <nav className="hero-nav" aria-label="板块入口">
           {SECTIONS.map((s) => (
             <a key={s.id} href={`#${s.id}`} className="hero-nav-card">
-              <span className="hero-nav-icon" aria-hidden="true">
-                {s.icon}
-              </span>
+              <span className="hero-nav-num">{s.kicker}</span>
               <span className="hero-nav-text">
                 <strong>{trad(s.label)}</strong>
                 <small>{s.desc}</small>

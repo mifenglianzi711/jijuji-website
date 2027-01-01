@@ -97,7 +97,7 @@ export default function QuizSection() {
     <section id="quiz" className="section">
       <div className="wrap">
       <div className="section-head">
-        <span className="sec-kicker">四</span>
+        <span className="sec-kicker">04</span>
         <h2>{trad('出处考')}</h2>
         <p>读完诗，来试眼力：给出书里的一句诗，从四位诗人中挑出它的原作者。</p>
       </div>
